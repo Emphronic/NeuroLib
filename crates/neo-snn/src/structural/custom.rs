@@ -1039,6 +1039,13 @@ impl<T: Scalar> CustomNeuronRegistry<T> {
         self.models.get(id)
     }
 
+    /// Unified [`NeuronDefinition`](super::neuron_def::NeuronDefinition) for a
+    /// registered model (`None` when `id` is not registered). Nothing is rewritten;
+    /// capabilities are derived honestly from the model.
+    pub fn definition(&self, id: &str) -> Option<super::neuron_def::NeuronDefinition<T>> {
+        self.models.get(id).map(|m| m.prototype.definition())
+    }
+
     #[allow(clippy::type_complexity)]
     /// Decode a custom model + optionally a state entry from bytes,
     /// checking the schema version. Returns `(instance, state_entry)`.

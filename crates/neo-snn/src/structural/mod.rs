@@ -224,6 +224,7 @@ pub mod fixed;
 pub mod growth;
 pub mod model;
 pub mod model_selection;
+pub mod neuron_def;
 pub mod mutation;
 pub mod network;
 pub mod neuron_ops;
@@ -271,6 +272,14 @@ pub use model::{
 };
 pub use model_selection::{
     ModelCandidate, ModelSelectionConfig, propose_model_switches, propose_model_switches_evaluated,
+};
+pub use neuron_def::{
+    Aggregation, BackendIncompatibility, BackendKind, EvolutionCapabilities, GradientPolicy,
+    InputPort, InputPortKind, InputSchema, ModelLevel, NeuronCapabilities, NeuronDefinition,
+    NeuronMetadata, Normalization, Observability, OutputPort, OutputPortKind, OutputSchema,
+    ParameterGroup, ParameterKind, ParameterMutability, ParameterSchema, ParameterSpec, ResetRule,
+    SerializationCapabilities, SpikeRule, StateSchema, StateValueKind, StateVariable,
+    TrainingCapabilities, neuron_param_name, validate_definition, validate_state_schema,
 };
 pub use mutation::{
     ActionEffect, ActionKind, EventLog, Outcome, OutcomeCounts, Reason, StructuralAction,

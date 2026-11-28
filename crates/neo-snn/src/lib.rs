@@ -44,6 +44,8 @@ pub mod dense_burn;
 pub mod encoding;
 /// Typed crate errors.
 pub mod error;
+/// Declarative mathematical expression tree ([`Expr`]) for user neuron models.
+pub mod expr;
 /// Event-driven SKAN: delta-gated KAN + LIF.
 pub mod event_driven;
 /// Structural plasticity on top of Burn layers of fixed shape (masks and reserve neurons).
@@ -56,6 +58,10 @@ pub mod kan;
 pub mod layers;
 /// Models of spiking neurons.
 pub mod neuron;
+/// Multi-port neuron I/O (`NeuronInput`, `NeuronOutput`, discrete events).
+pub mod neuron_io;
+/// **SimpleNeuron** (level 1): user dynamics + standard Fire/Reset.
+pub mod simple_neuron;
 /// The most commonly used types.
 pub mod prelude;
 /// Probabilistic machinery — the stochastic-threshold neuron as a Bayesian model of the
