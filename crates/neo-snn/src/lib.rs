@@ -35,6 +35,8 @@ pub mod attention;
 pub mod bntt;
 /// Converting ordinary neural networks into spike networks (ANN → SNN).
 pub mod convert;
+/// **P6**: lower `NeuronIR` to Burn tensors (runtime `Device`, autodiff where supported).
+pub mod burn_lowering;
 /// Demo training on synthetics, writing in [`telemetry`] (feature `demo`).
 #[cfg(feature = "demo")]
 pub mod demo;
@@ -58,6 +60,8 @@ pub mod fixed_shape;
 pub mod functional;
 /// Kolmogorov-Arnold Network layer.
 pub mod kan;
+/// **KernelNeuron** (level 5): custom optimized kernels; manual + IR lowering.
+pub mod kernel_neuron;
 /// Composite layers (Conv+LIF, ConvLSTM, synaptic delay, etc.).
 pub mod layers;
 /// Models of spiking neurons.
@@ -66,6 +70,8 @@ pub mod neuron;
 pub mod neuron_io;
 /// Monitoring & debugging (§16); debug mode, not in hot executors.
 pub mod monitor;
+/// **P15**: evolution of user models (parameter / structural / model modes).
+pub mod neuron_evolution;
 /// **EquationNeuron / NeuronProgram** (level 2): declarative neuron model.
 pub mod neuron_program;
 /// **NeuronIR**: computational IR, validation, optimization, CPU executor.
@@ -101,6 +107,8 @@ pub mod stateful;
 pub mod structural;
 /// Surrogate gradients.
 pub mod surrogate;
+/// **TensorNeuron** (level 4): unify `SpikingLayer` with `NeuronDefinition`.
+pub mod tensor_neuron;
 /// Training telemetry: event channel, spike snapshots, metrics history, network state verdict.
 /// All of this is rendered by the GUI (`neo-gui`, Training tab); there is no terminal or graphics here.
 pub mod telemetry;
