@@ -48,6 +48,10 @@ pub mod error;
 pub mod expr;
 /// Event-driven SKAN: delta-gated KAN + LIF.
 pub mod event_driven;
+/// **AdvancedNeuron** (level 3): full control, multi-port, custom events, hooks.
+pub mod advanced;
+/// Event delivery engine: ordered queue, routing, synapse adapters (§8/§9).
+pub mod event_engine;
 /// Structural plasticity on top of Burn layers of fixed shape (masks and reserve neurons).
 pub mod fixed_shape;
 /// Loss functions and utilities.
@@ -60,6 +64,12 @@ pub mod layers;
 pub mod neuron;
 /// Multi-port neuron I/O (`NeuronInput`, `NeuronOutput`, discrete events).
 pub mod neuron_io;
+/// Monitoring & debugging (§16); debug mode, not in hot executors.
+pub mod monitor;
+/// **EquationNeuron / NeuronProgram** (level 2): declarative neuron model.
+pub mod neuron_program;
+/// **NeuronIR**: computational IR, validation, optimization, CPU executor.
+pub mod neuron_ir;
 /// **SimpleNeuron** (level 1): user dynamics + standard Fire/Reset.
 pub mod simple_neuron;
 /// The most commonly used types.

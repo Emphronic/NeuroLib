@@ -23,7 +23,7 @@ use std::fmt;
 use std::sync::Arc;
 
 /// Comparison operator.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum CmpOp {
     /// `<`
     Lt,
@@ -56,7 +56,7 @@ impl fmt::Display for CmpOp {
 /// A mathematical expression. Values are scalars (`f64`); boolean results are
 /// represented as `1.0`/`0.0`. Conditions require a boolean context and are
 /// checked by [`Expr::infer_type`].
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Expr {
     /// Numeric constant.
     Const(f64),
@@ -1325,7 +1325,7 @@ pub enum OperatorBackend {
 
 /// A single state assignment `var := expr`, evaluated against a snapshot
 /// taken **before** any reset assignment is applied (simultaneous reset).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Assign {
     /// Target state variable.
     pub var: String,

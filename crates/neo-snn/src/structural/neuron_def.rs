@@ -26,7 +26,7 @@ use super::topology::ParamLimits;
 // ---------------------------------------------------------------------
 
 /// Which construction level a model uses.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum ModelLevel {
     /// Level 1: `SimpleNeuron` (Charge/Fire/Reset).
     Simple,
@@ -44,7 +44,7 @@ pub enum ModelLevel {
 }
 
 /// Identification + versioning of a model.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct NeuronMetadata {
     /// Stable model identifier (`"user/izhikevich"`); never reused across families.
     pub id: String,
@@ -104,7 +104,7 @@ impl NeuronMetadata {
 // ---------------------------------------------------------------------
 
 /// Kind of a state variable.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum StateValueKind {
     /// Real scalar.
     Scalar,
@@ -121,7 +121,7 @@ pub enum StateValueKind {
 }
 
 /// Gradient retention policy for a state variable (P5 Tensor integration).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum GradientPolicy {
     /// Keep gradient through this variable.
     Keep,
@@ -135,7 +135,7 @@ pub enum GradientPolicy {
 }
 
 /// Whether a variable is internal or externally observable.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum Observability {
     /// Internal implementation detail (still monitorable if `monitorable`).
     #[default]
@@ -145,7 +145,8 @@ pub enum Observability {
 }
 
 /// Description of one state variable.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(bound = "T: serde::Serialize + serde::de::DeserializeOwned")]
 pub struct StateVariable<T = f32> {
     /// Variable name (used by `Expr::Var`, reset rules, monitors).
     pub name: String,
@@ -223,7 +224,7 @@ impl<T> StateSchema<T> {
 // ---------------------------------------------------------------------
 
 /// Kind of a parameter.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ParameterKind {
     /// Real scalar.
     Scalar,
@@ -239,7 +240,7 @@ pub enum ParameterKind {
 
 /// How a parameter may change. **Three distinct mechanisms**, not one:
 /// manual editing, gradient learning, evolutionary mutation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct ParameterMutability {
     /// User can change it manually at any time (`set_custom_param`, API).
     pub manual: bool,
@@ -253,7 +254,8 @@ pub struct ParameterMutability {
 pub type ParameterGroup = String;
 
 /// Description of one model parameter.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(bound = "T: serde::Serialize + serde::de::DeserializeOwned")]
 pub struct ParameterSpec<T = f32> {
     /// Parameter name.
     pub name: String,
@@ -334,7 +336,7 @@ impl<T> ParameterSchema<T> {
 // ---------------------------------------------------------------------
 
 /// Kind of an input port.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum InputPortKind {
     /// Current input (`I`).
     Current,
@@ -357,7 +359,7 @@ pub enum InputPortKind {
 }
 
 /// How multiple contributions on a port in one step are aggregated.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum Aggregation {
     /// Sum all contributions.
     #[default]
@@ -377,7 +379,7 @@ pub enum Aggregation {
 }
 
 /// Normalization applied to a port's value.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Normalization {
     /// No normalization.
     None,
@@ -406,7 +408,7 @@ impl Default for Normalization {
 }
 
 /// One input port.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct InputPort {
     /// Stable port id (used by `Expr::Input`, synapse routing).
     pub id: String,
@@ -486,7 +488,7 @@ impl InputSchema {
 // ---------------------------------------------------------------------
 
 /// Kind of an output port / event.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum OutputPortKind {
     /// Binary spike `0/1`.
     BinarySpike,
@@ -505,7 +507,7 @@ pub enum OutputPortKind {
 }
 
 /// One output port.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OutputPort {
     /// Stable port id.
     pub id: String,

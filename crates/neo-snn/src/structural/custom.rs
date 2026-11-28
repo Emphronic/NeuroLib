@@ -80,7 +80,7 @@ impl<T: Scalar> NeuronStepContext<T> {
 // ---------------------------------------------------------------------
 
 /// Mutation strategy for a user parameter.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum CustomParamMutation<T = f32> {
     /// No automatic mutation (default).
     None,
