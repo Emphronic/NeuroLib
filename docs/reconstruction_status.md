@@ -60,13 +60,15 @@ STDP, inhibitory plasticity, Dale, custom rules (existing `structural`). `event_
 EventQueue, SynapseAdapter, CurrentSynapse, ConductanceSynapse, Route}` routes **all** `NeuronOutput`
 kinds ordered; full multi-output is not reduced inside `event_engine`. Legacy `DynamicNetwork`
 reduces to binary spike (documented); `AdvancedToDynamic::step_advanced` / `step_ir` expose full output.
+**Non-breaking `step_multi`** on `DynamicNeuronModel`/`CustomNeuronInstance`/`NeuronModel`
+returns full `NeuronOutput`; `AdvancedToDynamic` overrides it; legacy `step`→`bool` unchanged.
 
 ## Explicitly NOT done (honest, not promised)
 
 - **CubeCL/GPU automatic lowering** (P6/P7 GPU): structure + capability checks exist; no tested GPU kernel codegen. (§12.1/§12.2; nothing silently on CPU.)
 - **Real GPU backend tests**: Flex/CPU tested; no GPU available here; Flex ≠ GPU (§18.5).
 - **Adaptive solver**: separate later phase; `Integrator::Adaptive` rejected (§5.4).
-- **Full multi-port delivery rewriting inside `DynamicNetwork` executor**: engine reduces to binary; `event_engine` + `step_advanced`/`step_ir` carry multi-output (§8). Legacy scalar/bool preserved.
+- **Full multi-port *routing* inside `DynamicNetwork`'s core spike loop**: core reduces to binary for synaptic propagation; `step_multi` exposes full `NeuronOutput` + `event_engine` routes it; `step_advanced`/`step_ir` carry multi-output. Legacy scalar/bool preserved.
 - **IR optimizations**: constant folding/CSE/simplification/dead-var elimination done; state-layout/fusion/loop/backend-specific lowering partial (§11.2).
 - **Arbitrary Rust → GPU**: never promised (§2.2/§22.8).
 
