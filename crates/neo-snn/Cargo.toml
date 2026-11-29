@@ -52,3 +52,8 @@ required-features = ["demo"]
 name = "train_fixed_shape"
 path = "examples/train_fixed_shape.rs"
 required-features = ["demo"]
+
+[[example]]
+name = "gpu_custom_neuron"
+path = "examples/gpu_custom_neuron.rs"
+required-features = ["wgpu"]
