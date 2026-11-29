@@ -291,6 +291,10 @@ impl<T: Scalar, M: AdvancedNeuronModel<T>> DynamicNeuronModel<T> for AdvancedToD
     fn validate(&self, limits: &NeuronLimits<T>) -> StructuralResult<()> { self.model.validate(limits) }
     fn observe(&self, state: &Self::State) -> NeuronObservation<T> { self.model.observe(&state.inner) }
     fn membrane(&self, _state: &Self::State) -> Option<T> { None }
+    fn step_multi(&self, input: T, state: &mut Self::State, context: &NeuronStepContext<T>) -> StructuralResult<NeuronOutput<T>> {
+        let ninput = NeuronInput::from_scalar(input, T::ZERO);
+        advanced_step_with_hooks(&self.model, &ninput, &mut state.inner, context)
+    }
 }
 
 /// Re-emitted ordered events helper.

@@ -317,6 +317,18 @@ pub trait DynamicNeuronModel<T: Scalar>: Clone + Send + Sync + 'static {
         context: &NeuronStepContext<T>,
     ) -> StructuralResult<bool>;
 
+    /// **Multi-output** step (§8). Default: binary reduction of [`step`](Self::step).
+    /// Not required; full `NeuronOutput` does not break the legacy `bool` contract.
+    fn step_multi(
+        &self,
+        input: T,
+        state: &mut Self::State,
+        context: &NeuronStepContext<T>,
+    ) -> StructuralResult<crate::neuron_io::NeuronOutput<T>> {
+        let spiked = self.step(input, state, context)?;
+        Ok(crate::neuron_io::NeuronOutput::from_spike(spiked))
+    }
+
     /// Validate the model parameters (called by `Topology::validate` on add/change).
     fn validate(&self, limits: &ParamLimits<T>) -> StructuralResult<()> {
         let _ = limits;
@@ -610,6 +622,12 @@ pub(crate) trait CustomAdapter<T: Scalar>: Send + Sync {
         state: &mut dyn CustomStateEntry<T>,
         ctx: &NeuronStepContext<T>,
     ) -> StructuralResult<bool>;
+    fn step_multi(
+        &self,
+        input: T,
+        state: &mut dyn CustomStateEntry<T>,
+        ctx: &NeuronStepContext<T>,
+    ) -> StructuralResult<crate::neuron_io::NeuronOutput<T>>;
     fn init_state(&self) -> Box<dyn CustomStateEntry<T>>;
     fn state_is_finite(&self, state: &dyn CustomStateEntry<T>) -> bool;
     fn observe(&self, state: &dyn CustomStateEntry<T>) -> NeuronObservation<T>;
@@ -692,6 +710,19 @@ impl<T: Scalar, M: DynamicNeuronModel<T>> CustomAdapter<T> for CustomAdapterImpl
             ));
         };
         self.model.step(input, state, ctx)
+    }
+    fn step_multi(
+        &self,
+        input: T,
+        state: &mut dyn CustomStateEntry<T>,
+        ctx: &NeuronStepContext<T>,
+    ) -> StructuralResult<crate::neuron_io::NeuronOutput<T>> {
+        let Some(state) = state.as_any_mut().downcast_mut::<M::State>() else {
+            return Err(StructuralError::IncompatibleCustomState(
+                self.model.model_id().to_string(),
+            ));
+        };
+        self.model.step_multi(input, state, ctx)
     }
     fn init_state(&self) -> Box<dyn CustomStateEntry<T>> {
         Box::new(self.model.init_state())
@@ -837,6 +868,15 @@ impl<T: Scalar> CustomNeuronInstance<T> {
         ctx: &NeuronStepContext<T>,
     ) -> StructuralResult<bool> {
         self.adapter.step(input, state, ctx)
+    }
+    /// **Multi-output** step on an erased state entry (§8); default reduces to binary.
+    pub fn step_multi(
+        &self,
+        input: T,
+        state: &mut dyn CustomStateEntry<T>,
+        ctx: &NeuronStepContext<T>,
+    ) -> StructuralResult<crate::neuron_io::NeuronOutput<T>> {
+        self.adapter.step_multi(input, state, ctx)
     }
     /// Membrane observation.
     pub fn membrane(&self, state: &dyn CustomStateEntry<T>) -> Option<T> {
