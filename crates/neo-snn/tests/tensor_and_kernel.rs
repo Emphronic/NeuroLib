@@ -12,7 +12,7 @@ use neo_snn::structural::neuron_def::BackendKind;
 #[test]
 fn p5_tensor_neuron_definition() {
     // reuse existing SpikingLayer custom FHN via TensorNeuron wrapper
-    use neo_snn::spiking_layer::{Deferred, SpikingLayer};
+    use neo_snn::spiking_layer::SpikingLayer;
     use neo_snn::stateful::Detach;
     use neo_snn::surrogate::Surrogate;
 

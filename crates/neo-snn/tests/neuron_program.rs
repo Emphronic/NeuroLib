@@ -6,8 +6,7 @@ use std::collections::BTreeMap;
 use neo_snn::expr::{Expr, NeuronOperator, add, set};
 use neo_snn::neuron_ir::{NeuronIR, ProgramError, optimize, step_ir};
 use neo_snn::neuron_program::{
-    EventAction, EventRule, EventTrigger, Integrator, NeuronProgram, UpdateKind, add_action,
-    set_action,
+    EventAction, EventRule, EventTrigger, Integrator, NeuronProgram, UpdateKind,
 };
 use neo_snn::neuron_io::NeuronOutput;
 use neo_snn::structural::neuron_def::OutputPort;
@@ -298,7 +297,6 @@ fn definition_generated_from_program() {
 
 use neo_snn::advanced::{AdvancedNeuronModel, AdvancedToDynamic, NeuronInitContext};
 use neo_snn::neuron_io::{NeuronInput, OutputEvent};
-use neo_snn::scalar::Scalar;
 use neo_snn::structural::custom::{DynamicNeuronModel, NeuronStepContext};
 use neo_snn::structural::error::StructuralResult;
 use neo_snn::structural::topology::{NeuronId, ParamLimits};
@@ -306,6 +304,7 @@ use neo_snn::structural::topology::{NeuronId, ParamLimits};
 #[derive(Debug, Clone, Default)]
 struct Complex;
 #[derive(Debug, Clone, Default)]
+#[allow(dead_code)] // illustrative multi-compartment state; not all fields read
 struct ComplexState { membrane: f32, sodium: f32, potassium: f32, calcium: f32, adaptation: f32, threshold: f32, ampa: f32, nmda: f32, gaba: f32, phase: f32, recovery: f32 }
 
 impl AdvancedNeuronModel<f32> for Complex {

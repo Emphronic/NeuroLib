@@ -4,7 +4,7 @@
 //! delivery, and plasticity are separate. P3 event engine routes multi-output.
 
 use neo_snn::advanced::{AdvancedNeuronModel, AdvancedToDynamic, NeuronInitContext};
-use neo_snn::event_engine::{ConductanceSynapse, CurrentSynapse, EventRouter, Route, SynapseAdapter};
+use neo_snn::event_engine::{CurrentSynapse, EventRouter, Route, SynapseAdapter};
 use neo_snn::neuron_io::{NeuronInput, NeuronOutput};
 use neo_snn::structural::custom::NeuronStepContext;
 use neo_snn::structural::error::StructuralResult;

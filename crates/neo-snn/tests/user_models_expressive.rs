@@ -5,7 +5,7 @@ use std::any::Any;
 use std::collections::BTreeMap;
 
 use neo_snn::expr::Expr;
-use neo_snn::neuron_program::{EventAction, EventRule, EventTrigger, Integrator, NeuronProgram};
+use neo_snn::neuron_program::{EventAction, EventRule, Integrator, NeuronProgram};
 use neo_snn::scalar::Scalar;
 use neo_snn::structural::custom::{CustomStateEntry, DynamicNeuronModel, NeuronStepContext};
 use neo_snn::structural::error::StructuralResult;
@@ -30,8 +30,7 @@ fn expr_morris_lecar() {
     // MorrisвЂ“Lecar two-variable conductance model (external, declarative)
     let ca = 20.0; let gca = 4.0; let vca = 120.0; let gk = 8.0; let vk = -84.0; let gl = 2.0; let vl = -60.0;
     let v1 = -1.2; let v2 = 18.0; let v3 = 2.0; let v4 = 30.0; let phi = 0.04; let c = 20.0;
-    let minf = |v: Expr| Expr::c(0.5).mul(Expr::c(1.0).add(Expr::var("v").sub(Expr::c(v1)).div(Expr::c(v2)).tanh().neg())); // placeholder shape
-    let _ = (ca, gca, vca, gk, vk, gl, vl, v3, v4, phi, c, minf);
+    let _ = (ca, gca, vca, gk, vk, gl, vl, v3, v4, phi, c);
     // build with explicit expressions
     let m_inf = Expr::c(0.5).mul(Expr::c(1.0).add(Expr::var("v").sub(Expr::c(v1)).div(Expr::c(v2)).neg().tanh()));
     let w_inf = Expr::c(0.5).mul(Expr::c(1.0).add(Expr::var("v").sub(Expr::c(v3)).div(Expr::c(v4)).neg().tanh()));

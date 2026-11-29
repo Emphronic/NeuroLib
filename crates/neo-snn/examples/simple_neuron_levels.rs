@@ -8,7 +8,6 @@
 
 use neo_snn::expr::{Expr, add, set};
 use neo_snn::neuron_io::NeuronInput;
-use neo_snn::scalar::Scalar;
 use neo_snn::simple_neuron::{SimpleNeuron, SimpleNeuronModel, VariableState};
 use neo_snn::structural::custom::{DynamicNeuronModel, NeuronStepContext};
 use neo_snn::structural::error::StructuralResult;
