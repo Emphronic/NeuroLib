@@ -57,11 +57,15 @@ where
 
 impl<T> NeuronInput<T> {
     /// Build from a single scalar; adapted to a standard **current** input port.
-    pub fn from_scalar(scalar: T, zero: T) -> Self {
-        let mut ports = BTreeMap::new();
-        // `scalar` value is captured in `scalar`; current-port reading uses it.
+    pub fn from_scalar(scalar: T, zero: T) -> Self
+    where
+        T: crate::structural::StatsScalar,
+    {
         let _ = zero;
-        ports.insert("current".to_string(), PortSignal { value: 0.0, events: Vec::new() });
+        let current_value = scalar.to_f64();
+        let mut ports = BTreeMap::new();
+        // legacy scalar input adapted to a standard **current** input port
+        ports.insert("current".to_string(), PortSignal { value: current_value, events: Vec::new() });
         Self { scalar, ports, events: Vec::new() }
     }
 
