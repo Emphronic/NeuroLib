@@ -37,6 +37,8 @@ pub mod bntt;
 pub mod convert;
 /// **P6**: lower `NeuronIR` to Burn tensors (runtime `Device`, autodiff where supported).
 pub mod burn_lowering;
+/// **P6/P7 GPU**: `NeuronIR -> CubeCL` kernel source generation + honest checks.
+pub mod cubecl_lowering;
 /// Demo training on synthetics, writing in [`telemetry`] (feature `demo`).
 #[cfg(feature = "demo")]
 pub mod demo;

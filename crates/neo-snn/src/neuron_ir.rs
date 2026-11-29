@@ -398,10 +398,16 @@ impl NeuronIR {
                 }
                 Ok(())
             }
+            BackendKind::BurnTensor => {
+                // real Burn tensor lowering (`crate::burn_lowering`), no silent CPU fallback
+                crate::burn_lowering::check_tensor_lowering(self).map_err(|e| ProgramError::UnsupportedOperation {
+                    backend: backend.to_string(), op: "tensor-lowering".into(), reason: e.to_string(),
+                })
+            }
             other => Err(ProgramError::UnsupportedOperation {
                 backend: other.to_string(),
                 op: "lowering".into(),
-                reason: "NeuronIR->backend lowering not implemented for this backend in this build".into(),
+                reason: "CubeCL/GPU lowering not implemented/executed for this backend in this build; no silent CPU fallback".into(),
             }),
         }
     }
@@ -462,7 +468,11 @@ impl NeuronIR {
                 custom_events: !self.events.is_empty(),
                 arbitrary_rust_state: false,
                 arbitrary_rust_callbacks: !self.custom_operators.is_empty(),
-                supported_backends: vec![BackendKind::CpuDynamic, BackendKind::CpuReference],
+                supported_backends: {
+                    let mut b = vec![BackendKind::CpuDynamic, BackendKind::CpuReference];
+                    if crate::burn_lowering::check_tensor_lowering(self).is_ok() { b.push(BackendKind::BurnTensor); }
+                    b
+                },
                 ..Default::default()
             },
         }

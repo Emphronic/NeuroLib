@@ -65,12 +65,23 @@ returns full `NeuronOutput`; `AdvancedToDynamic` overrides it; legacy `step`→`
 
 ## Explicitly NOT done (honest, not promised)
 
-- **CubeCL/GPU automatic lowering** (P6/P7 GPU): structure + capability checks exist; no tested GPU kernel codegen. (§12.1/§12.2; nothing silently on CPU.)
-- **Real GPU backend tests**: Flex/CPU tested; no GPU available here; Flex ≠ GPU (§18.5).
+- **CubeCL execution**: `NeuronIR -> CubeCL` **source generation** (`cubecl_lowering::generate_cubecl_kernel`, `check_cubecl_lowering`) implemented; generated `#[cube]` source is **not auto-compiled/executed** here; Euler emission (multi-stage RK needs explicit lowering); `check_backend(CubeCLCpu/GpuKernel)` returns `Err` (no silent CPU). Manual CubeCL via `neo-synk` + `NeuronOperator::cubecl` + `KernelBackendImpl::CubeCL`. (§12.1/§12.2.)
+- **GPU tensor execution**: real `NeuronIR -> Burn wgpu` path (`burn_lowering::step_tensor` + `Device::wgpu`, `neo-snn/features/wgpu`, `cubecl` feature); no silent CPU fallback. `check_backend(BurnTensor)` reflects actual `check_tensor_lowering`. **`check_backend(GpuKernel)` stays `Err`.** A `#[cfg(feature="wgpu")]` test exists; **physical GPU verification must run on your RX 5500 XT** (see commands below); not claimed as verified here. Flex≠GPU. (§18.5.)
 - **Adaptive solver**: separate later phase; `Integrator::Adaptive` rejected (§5.4).
 - **Full multi-port *routing* inside `DynamicNetwork`'s core spike loop**: core reduces to binary for synaptic propagation; `step_multi` exposes full `NeuronOutput` + `event_engine` routes it; `step_advanced`/`step_ir` carry multi-output. Legacy scalar/bool preserved.
 - **IR optimizations**: constant folding/CSE/simplification/dead-var elimination done; state-layout/fusion/loop/backend-specific lowering partial (§11.2).
 - **Arbitrary Rust → GPU**: never promised (§2.2/§22.8).
+
+## Test GPU on your machine (AMD RX 5500 XT, wgpu)
+
+```bash
+# requires a wgpu-capable adapter (Vulkan on Linux, DX12/Metal on Win/Mac; or software lavapipe)
+cargo test -p neo-snn --features wgpu --test gpu_codegen wgpu_gpu_tensor_execution_real_device
+# manual CubeCL fused kernels already in neo-synk:
+cargo test -p neo-synk --features wgpu gpu_
+```
+Verify it picked your physical GPU (wgpu adapter name); a `Flex`/CPU device is **not** GPU proof.
+`check_backend(GpuKernel)` is `Err` until a real CubeCL/GPU path is tested on hardware.
 
 ## P0 (frozen contracts)
 

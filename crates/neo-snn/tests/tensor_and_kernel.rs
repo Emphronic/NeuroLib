@@ -56,7 +56,7 @@ fn p6_ir_to_burn_tensor_equivalence() {
     let ir = NeuronIR::lower(prog).unwrap();
     assert!(check_tensor_lowering(&ir).is_ok());
     assert!(ir.check_backend(&BackendKind::CpuReference).is_ok());
-    assert!(ir.check_backend(&BackendKind::BurnTensor).is_err()); // honest scalar check_backend
+    assert!(ir.check_backend(&BackendKind::BurnTensor).is_ok()); // real Burn tensor lowering + equivalence test
 
     // CPU reference
     let mut cpu = ir.initial_state();

@@ -28,6 +28,10 @@ default = []
 # Demo training `neo_snn::demo` (requires Burn optimizer). It is launched by the Training tab in
 # neo-gui and example `train_telemetry`.
 demo = ["burn/optim"]
+# GPU: Burn wgpu backend (Vulkan/DX12/Metal; e.g. AMD RX 5500 XT). `Device::wgpu(...)`.
+wgpu = ["burn/wgpu"]
+# CubeCL passthrough for manual CubeCL kernels (`neo_synk` GPU features still apply there).
+cubecl = ["burn/wgpu"]
 
 [dev-dependencies]
 # Only flex (CPU) + autodiff: this is enough for examples and tests.
