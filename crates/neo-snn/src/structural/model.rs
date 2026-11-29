@@ -1712,6 +1712,25 @@ impl<T: Scalar> NeuronModel<T> {
             }
         }
     }
+
+    /// **Multi-output** step (§8). Builtins reduce to binary; custom models
+    /// forward [`CustomNeuronInstance::step_multi`]. Legacy `step` unaffected.
+    pub fn step_multi(
+        &self,
+        state: &mut NeuronState<T>,
+        current: T,
+        ctx: &NeuronStepContext<T>,
+    ) -> StructuralResult<crate::neuron_io::NeuronOutput<T>> {
+        match (self, &mut *state) {
+            (NeuronModel::Custom(cm), NeuronState::Custom(entry)) => {
+                cm.step_multi(current, entry.inner_mut(), ctx)
+            }
+            _ => {
+                let spiked = self.step(state, current, ctx)?;
+                Ok(crate::neuron_io::NeuronOutput::from_spike(spiked))
+            }
+        }
+    }
 }
 
 fn lif_step<T: Scalar>(p: &LifParams<T>, s: &mut LifState<T>, current: T) -> bool {
