@@ -1,0 +1,38 @@
+[package]
+name = "neo-custom"
+edition.workspace = true
+version.workspace = true
+description = "User-defined neuron models for NeuroLib: declarative/equation SNN neurons (NeuronProgram/NeuronIR, SimpleNeuron, AdvancedNeuron, TensorNeuron, lowering) and custom spectral (BBA) neurons"
+license = "MIT"
+authors = ["Kostyanikov"]
+repository.workspace = true
+
+[lib]
+name = "neo_custom"
+path = "src/lib.rs"
+
+[dependencies]
+burn = { workspace = true, features = ["autodiff"] }
+neo-snn = { version = "0.1.0", path = "../neo-snn" }
+neo-bba = { version = "0.1.0", path = "../neo-bba" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+default = []
+# GPU example (`examples/gpu_custom_neuron`): Burn wgpu backend, `Device::wgpu(...)`.
+wgpu = ["burn/wgpu", "neo-snn/wgpu"]
+
+[dev-dependencies]
+# Flex (CPU) + autodiff is enough for the tests moved here from `neo-snn`
+# and for the custom-neuron examples.
+burn = { workspace = true, features = ["flex", "autodiff", "optim"] }
+
+[[example]]
+name = "gpu_custom_neuron"
+path = "examples/gpu_custom_neuron.rs"
+required-features = ["wgpu"]
+
+[[example]]
+name = "bba_custom_neuron"
+path = "examples/bba_custom_neuron.rs"

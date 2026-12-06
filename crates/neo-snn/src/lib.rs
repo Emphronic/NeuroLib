@@ -35,10 +35,6 @@ pub mod attention;
 pub mod bntt;
 /// Converting ordinary neural networks into spike networks (ANN → SNN).
 pub mod convert;
-/// **P6**: lower `NeuronIR` to Burn tensors (runtime `Device`, autodiff where supported).
-pub mod burn_lowering;
-/// **P6/P7 GPU**: `NeuronIR -> CubeCL` kernel source generation + honest checks.
-pub mod cubecl_lowering;
 /// Demo training on synthetics, writing in [`telemetry`] (feature `demo`).
 #[cfg(feature = "demo")]
 pub mod demo;
@@ -49,37 +45,29 @@ pub mod encoding;
 /// Typed crate errors.
 pub mod error;
 /// Declarative mathematical expression tree ([`Expr`]) for user neuron models.
+/// Foundational for the user-model crate `neo-custom` (the structural
+/// runtime's definition schema references `Expr`), hence defined here
+/// and re-exported as `neo_custom::snn::expr`.
 pub mod expr;
+/// Safe textual parser (`&str -> Expr`, Brian2/GeNN-style) for [`expr::Expr`].
+pub mod expr_parse;
 /// Event-driven SKAN: delta-gated KAN + LIF.
 pub mod event_driven;
-/// **AdvancedNeuron** (level 3): full control, multi-port, custom events, hooks.
-pub mod advanced;
-/// Event delivery engine: ordered queue, routing, synapse adapters (§8/§9).
-pub mod event_engine;
 /// Structural plasticity on top of Burn layers of fixed shape (masks and reserve neurons).
 pub mod fixed_shape;
 /// Loss functions and utilities.
 pub mod functional;
 /// Kolmogorov-Arnold Network layer.
 pub mod kan;
-/// **KernelNeuron** (level 5): custom optimized kernels; manual + IR lowering.
-pub mod kernel_neuron;
 /// Composite layers (Conv+LIF, ConvLSTM, synaptic delay, etc.).
 pub mod layers;
 /// Models of spiking neurons.
 pub mod neuron;
 /// Multi-port neuron I/O (`NeuronInput`, `NeuronOutput`, discrete events).
+/// Foundational for user models in `neo-custom` (the structural
+/// runtime's `step_multi` returns `NeuronOutput`), hence defined here
+/// and re-exported as `neo_custom::snn::neuron_io`.
 pub mod neuron_io;
-/// Monitoring & debugging (§16); debug mode, not in hot executors.
-pub mod monitor;
-/// **P15**: evolution of user models (parameter / structural / model modes).
-pub mod neuron_evolution;
-/// **EquationNeuron / NeuronProgram** (level 2): declarative neuron model.
-pub mod neuron_program;
-/// **NeuronIR**: computational IR, validation, optimization, CPU executor.
-pub mod neuron_ir;
-/// **SimpleNeuron** (level 1): user dynamics + standard Fire/Reset.
-pub mod simple_neuron;
 /// The most commonly used types.
 pub mod prelude;
 /// Probabilistic machinery — the stochastic-threshold neuron as a Bayesian model of the
@@ -109,8 +97,6 @@ pub mod stateful;
 pub mod structural;
 /// Surrogate gradients.
 pub mod surrogate;
-/// **TensorNeuron** (level 4): unify `SpikingLayer` with `NeuronDefinition`.
-pub mod tensor_neuron;
 /// Training telemetry: event channel, spike snapshots, metrics history, network state verdict.
 /// All of this is rendered by the GUI (`neo-gui`, Training tab); there is no terminal or graphics here.
 pub mod telemetry;

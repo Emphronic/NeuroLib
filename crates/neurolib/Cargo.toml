@@ -26,11 +26,15 @@ ml = ["snn", "nn", "quant", "kernels", "store"]
 # Working with recordings: buffers/time, formats, viewing, spike curation.
 signal = ["core", "io", "view", "synapse", "zarr", "neuro"]
 # Everything except GPU backends (they are selected separately).
-full = ["ml", "signal", "demo"]
+full = ["ml", "signal", "demo", "custom"]
 
 # ── Crates ──────────────────── ───────────────────── ───────────────────── ─────────────────────
 # neo-snn (pulls neo-synk).
 snn = ["dep:neo-snn", "kernels"]
+# neo-bba: broadband-analog spectral layers (pulls neo-synk via neo-bba).
+bba = ["dep:neo-bba", "kernels"]
+# neo-custom: creating your own neurons (SNN + BBA) — the user-model entry point.
+custom = ["dep:neo-custom", "snn", "bba"]
 # neo-nn (pulls neo-synk and neo-quantization).
 nn = ["dep:neo-nn", "kernels", "quant"]
 # neo-quantization.
@@ -87,6 +91,8 @@ neo-view = { version = "0.1.0", path = "../neo-view", default-features = false, 
 neo-synapse = { version = "0.1.0", path = "../neo-synapse", optional = true }
 
 neo-snn = { version = "0.1.0", path = "../neo-snn", optional = true }
+neo-bba = { version = "0.1.0", path = "../neo-bba", optional = true }
+neo-custom = { version = "0.1.0", path = "../neo-custom", optional = true }
 neo-nn = { version = "0.1.0", path = "../neo-nn", optional = true }
 neo-quantization = { version = "0.1.0", path = "../neo-quantization", optional = true }
 neo-synk = { version = "0.1.0", path = "../neo-synk", optional = true }

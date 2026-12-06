@@ -1,0 +1,70 @@
+[package]
+name = "neo-bba"
+edition.workspace = true
+version.workspace = true
+description = "Broadband analog (function-valued) neural network layers for NeuroLib, built on Burn: spectra of complex frequency channels, resonator neurons, mixers"
+license = "MIT"
+authors = ["Kostyanikov"]
+repository.workspace = true
+
+[lib]
+name = "neo_bba"
+path = "src/lib.rs"
+
+[dependencies]
+burn = { workspace = true, features = ["autodiff"] }
+neo-synk = { version = "0.1.0", path = "../neo-synk" }
+thiserror = "2"
+rand = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+neo-snn = { version = "0.1.0", path = "../neo-snn", optional = true }
+neo-core = { version = "0.1.0", path = "../neo-core", optional = true }
+
+[features]
+default = []
+# Bridge to `neo-snn`: spike train <-> spectrum, reuse of `Detach`, `RidgeReadout`, `Leaky`.
+snn = ["dep:neo-snn"]
+# Bridge to `neo-core`: `SignalChunk` <-> `Waveform` <-> spectrum.
+signal = ["dep:neo-core"]
+# Demo training examples (requires Burn optimizer).
+demo = ["burn/optim"]
+# GPU backend pass-through (kernels stay on the reference path; Burn matmul does the GPU work).
+wgpu = ["burn/wgpu", "neo-synk/wgpu"]
+
+[dev-dependencies]
+# Only flex (CPU) + autodiff: this is enough for examples and tests.
+# Don't add `dataset`/`vision`: they drag down the HTTP/TLS stack and `ring`
+# (C code via MSVC), which is not built for you.
+burn = { workspace = true, features = ["flex", "autodiff", "simd", "rayon"] }
+
+[[example]]
+name = "capacity_table"
+path = "examples/capacity_table.rs"
+
+[[example]]
+name = "frequency_layer_vs_ann"
+path = "examples/frequency_layer_vs_ann.rs"
+
+[[example]]
+name = "synthetic_bba"
+path = "examples/synthetic_bba.rs"
+required-features = ["demo"]
+
+[[example]]
+name = "mixer_xor"
+path = "examples/mixer_xor.rs"
+required-features = ["demo"]
+
+[[example]]
+name = "phase_locking"
+path = "examples/phase_locking.rs"
+
+[[example]]
+name = "snn_bridge_roundtrip"
+path = "examples/snn_bridge_roundtrip.rs"
+required-features = ["snn"]
+
+[[example]]
+name = "resonator_reservoir"
+path = "examples/resonator_reservoir.rs"
+required-features = ["snn"]

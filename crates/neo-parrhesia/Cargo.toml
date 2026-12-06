@@ -1,0 +1,51 @@
+[package]
+name = "neo-parrhesia"
+edition.workspace = true
+version.workspace = true
+description = "Training-free model modification for NeuroLib (Heretic-style abliteration / ARA): refusal-direction extraction, directional LoRA ablation with row-normalization modes, TPE hyperparameter search under a KL budget, scorer plugins, safetensors/LoRA export. Built on Burn tensors with fused CubeCL kernels from neo-synk"
+license = "MIT"
+authors = ["Kostyanikov"]
+repository.workspace = true
+
+[lib]
+name = "neo_parrhesia"
+path = "src/lib.rs"
+
+[[bin]]
+name = "neo-parrhesia"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[dependencies]
+# Burn tensors everywhere (the same stack as the rest of NeuroLib):
+# standard ops dispatch to burn-flex on CPU and to burn-cubecl/cubek
+# on GPU devices; the fused distance kernel lives in neo-synk.
+burn = { workspace = true, features = ["autodiff"] }
+neo-synk = { version = "0.1.0", path = "../neo-synk" }
+safetensors = "0.7"
+half = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "2"
+rand = "0.9"
+clap = { version = "4", features = ["derive"], optional = true }
+tokenizers = { version = "0.22", optional = true }
+rayon = { version = "1", optional = true }
+
+[features]
+default = []
+# GPU backends (Burn/CubeCL): wgpu pulls the neo-synk fused kernels too.
+wgpu = ["burn/wgpu", "neo-synk/wgpu"]
+cuda = ["burn/cuda", "neo-synk/cuda"]
+rocm = ["burn/rocm", "neo-synk/rocm"]
+metal = ["burn/metal"]
+# `tokenizers`-backed JSON tokenizer (`TokenizerJson`).
+tokenizer = ["dep:tokenizers"]
+# Evaluate TPE trial batches in parallel with rayon.
+parallel = ["dep:rayon"]
+# CLI binary (`neo-parrhesia abliterate ...`).
+cli = ["dep:clap", "tokenizer"]
+
+[dev-dependencies]
+burn = { workspace = true, features = ["flex", "autodiff", "optim"] }

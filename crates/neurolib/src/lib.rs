@@ -11,6 +11,8 @@
 //! | Module | Crate | Feature |
 //! |---|---|---|
 //! | [`snn`] | `neo-snn` | `snn` |
+//! | [`bba`] | `neo-bba` | `bba` |
+//! | [`custom`] | `neo-custom` | `custom` (user neurons: SNN + BBA) |
 //! | [`nn`] | `neo-nn` | `nn` |
 //! | [`quant`] | `neo-quantization` | `quant` |
 //! | [`synk`] | `neo-synk` | `kernels` |
@@ -37,6 +39,12 @@
 
 #[cfg(feature = "snn")]
 pub use neo_snn as snn;
+
+#[cfg(feature = "bba")]
+pub use neo_bba as bba;
+
+#[cfg(feature = "custom")]
+pub use neo_custom as custom;
 
 #[cfg(feature = "nn")]
 pub use neo_nn as nn;
